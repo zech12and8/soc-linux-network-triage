@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOC Remote Triage & Repair Toolkit | Breakdown</title>
+  <style>
+    :root {
+      --bg: #0a0f14;
+      --panel: #111a22;
+      --panel-border: #1e3a4c;
+      --text: #d8e6f2;
+      --muted: #7a95a8;
+      --green: #00ffcc;
+      --green-dim: #0e6b5c;
+      --amber: #ffb347;
+      --red: #ff4d4d;
+      --cyan: #36c5f0;
+      --mono: 'Consolas', 'Courier New', monospace;
+      --sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(0, 255, 204, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 204, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* HERO */
+    header {
+      border: 1px solid var(--panel-border);
+      background: linear-gradient(160deg, #0d1a22 0%, #091117 100%);
+      border-radius: 12px;
+      padding: 2.25rem 2rem;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(0, 255, 204, 0.12), transparent 55%);
+      pointer-events: none;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--green-dim);
+      color: var(--green);
+      background: rgba(0, 255, 204, 0.07);
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.6rem;
+    }
+
+    h1 span { color: var(--green); }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 70ch;
+      font-size: 1rem;
+    }
+
+    /* SECTION HEADINGS */
+    h2 {
+      font-size: 1.25rem;
+      margin: 2.5rem 0 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--green);
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    h2::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--green-dim), transparent);
+    }
+
+    /* GRID */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card .tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--cyan);
+      border: 1px solid rgba(54, 197, 240, 0.35);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      margin-left: auto;
+    }
+
+    .card p.desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+    }
+
+    ul.features {
+      list-style: none;
+      font-size: 0.92rem;
+    }
+
+    ul.features li {
+      padding: 0.3rem 0 0.3rem 1.4rem;
+      position: relative;
+      border-bottom: 1px dashed rgba(30, 58, 76, 0.7);
+    }
+
+    ul.features li:last-child { border-bottom: none; }
+
+    ul.features li::before {
+      content: "▸";
+      position: absolute;
+      left: 0.2rem;
+      color: var(--green);
+      font-family: var(--mono);
+    }
+
+    /* OPTION LISTS */
+    .options-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .opt {
+      background: #0d161d;
+      border-left: 3px solid var(--green);
+      padding: 0.55rem 0.85rem;
+      font-size: 0.88rem;
+      border-radius: 0 6px 6px 0;
+      font-family: var(--mono);
+    }
+
+    .opt strong { color: var(--green); margin-right: 0.4rem; }
+    .opt.cisco { border-left-color: var(--cyan); }
+    .opt.cisco strong { color: var(--cyan); }
+    .opt.warn { border-left-color: var(--amber); }
+    .opt.warn strong { color: var(--amber); }
+
+    /* GUARDRAIL CALLOUT */
+    .callout {
+      background: rgba(255, 179, 71, 0.07);
+      border: 1px solid rgba(255, 179, 71, 0.35);
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .callout h4 {
+      color: var(--amber);
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .callout p, .callout li {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .callout ul { margin-left: 1.2rem; margin-top: 0.4rem; }
+
+    /* TABLE */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    th {
+      font-family: var(--mono);
+      color: var(--green);
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      background: #0d161d;
+    }
+
+    tr:hover td { background: rgba(0, 255, 204, 0.04); }
+
+    code {
+      font-family: var(--mono);
+      background: #0d161d;
+      color: var(--green);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.86em;
+    }
+
+    pre {
+      background: #0d161d;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: #b6f0e2;
+      margin-top: 0.75rem;
+    }
+
+    /* FOOTER */
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--panel-border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    footer a {
+      color: var(--green);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    .warning-banner {
+      background: rgba(255, 77, 77, 0.08);
+      border: 1px solid rgba(255, 77, 77, 0.4);
+      color: #ffb3b3;
+      border-radius: 8px;
+      padding: 0.9rem 1.2rem;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .warning-banner strong { color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header>
+      <div class="badge-row">
+        <span class="badge">SOC TOOLKIT</span>
+        <span class="badge">LINUX + CISCO</span>
+        <span class="badge">PRODUCTION GUARDRAILS</span>
+        <span class="badge">v6 / v2.0</span>
+      </div>
+      <h1>🛡️ SOC Remote Triage &amp; <span>Repair Toolkit</span></h1>
+      <p class="subtitle">
+        A breakdown of two Bash scripts built for incident response and network hardening:
+        <code>remote-fix1.sh</code> (Linux endpoints) and <code>cisco-triageReal1.sh</code> (Cisco IOS devices).
+        Zero external dependencies beyond SSH, dry-run safe by default, and self-protecting against lockouts.
+      </p>
+    </header>
+
+    <h2>01 / Architecture Split</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>🐧 Linux Remote Repair <span class="tag">v6</span></h3>
+        <p class="desc">SSH-based endpoint diagnostics and remediation. Linux-only, auto-distro aware, with full session logging.</p>
+        <ul class="features">
+          <li>Distro auto-detection (<code>debian</code>, <code>rhel</code>, <code>arch</code>, <code>alpine</code>, <code>suse</code>)</li>
+          <li>One-shot triage report (disk, uptime, memory, SMART)</li>
+          <li>NIC driver inspection via <code>lspci</code>, <code>lsmod</code>, <code>ethtool</code></li>
+          <li>CUPS printer discovery, driverless IPP check, test print</li>
+          <li>Safe remediation: temp cleanup, IP block, service restart, log pull</li>
+          <li><code>--dry-run</code> global flag</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>🌐 Cisco Network Triage <span class="tag">v2.0</span></h3>
+        <p class="desc">Production-guardrailed IOS triage and ACL management with built-in self-lockout protection.</p>
+        <ul class="features">
+          <li>Dry-run by default; requires <code>--apply</code> to modify ACLs</li>
+          <li>Auto-detects admin SSH source IP and refuses to block it</li>
+          <li>Read-only health: uptime, version, interface status, ACL bindings</li>
+          <li>Safe ACL application with post-change verification</li>
+          <li>Full audit log in <code>~/.soc-network/</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>02 / Menu Breakdown</h2>
+    <div class="grid-2">
+      <div>
+        <h3 style="font-family:var(--mono);color:var(--green);font-size:0.95rem;">remote-fix1.sh — 13 options</h3>
+        <div class="options-list">
+          <div class="opt"><strong>1</strong> System Check + SMART</div>
+          <div class="opt"><strong>2</strong> Clean Temp Files (&gt;7d)</div>
+          <div class="opt"><strong>3</strong> Test Network (Ping)</div>
+          <div class="opt"><strong>4</strong> Active Connections</div>
+          <div class="opt"><strong>5</strong> Auth Log Check</div>
+          <div class="opt"><strong>6</strong> Top Processes</div>
+          <div class="opt warn"><strong>7</strong> Send File (SCP)</div>
+          <div class="opt warn"><strong>8</strong> Block Attacker IP</div>
+          <div class="opt warn"><strong>9</strong> Restart Service</div>
+          <div class="opt"><strong>10</strong> Pull Log File</div>
+          <div class="opt"><strong>11</strong> One-Shot Triage</div>
+          <div class="opt"><strong>12</strong> Printer Detection</div>
+          <div class="opt"><strong>13</strong> Exit</div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-family:var(--mono);color:var(--cyan);font-size:0.95rem;">cisco-triageReal1.sh — 5 options</h3>
+        <div class="options-list">
+          <div class="opt cisco"><strong>1</strong> Device Health (Read-Only)</div>
+          <div class="opt cisco"><strong>2</strong> Interface Status (Read-Only)</div>
+          <div class="opt cisco"><strong>3</strong> ACL / Interface Mismatch</div>
+          <div class="opt cisco warn"><strong>4</strong> Block IP via ACL (--apply)</div>
+          <div class="opt cisco"><strong>5</strong> Exit</div>
+        </div>
+      </div>
+    </div>
+
+    <h2>03 / Safety Guardrails</h2>
+    <div class="callout">
+      <h4>⚠️ Self-Protection &amp; Dry-Run Design</h4>
+      <ul>
+        <li><strong>Linux script:</strong> Confirmation prompts before destructive actions (temp delete, IP block, service restart). <code>--dry-run</code> simulates without executing.</li>
+        <li><strong>Cisco script:</strong> Refuses to block the admin's own SSH source IP. ACL changes require <code>--apply</code> and a second <code>y/N</code> confirmation.</li>
+        <li><strong>Audit trails:</strong> Every command and output is timestamped and saved locally (<code>~/.soc-remote/</code> or <code>~/.soc-network/</code>).</li>
+      </ul>
+    </div>
+
+    <h2>04 / SOC Action Mapping</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Phase</th>
+          <th>Tool</th>
+          <th>Key Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Endpoint Triage</td>
+          <td><code>remote-fix1.sh</code></td>
+          <td>One-shot report, disk/SMART, auth logs, NIC drivers</td>
+        </tr>
+        <tr>
+          <td>Network Cleanup</td>
+          <td><code>remote-fix1.sh</code></td>
+          <td>Clean temp files, block IP, restart service, pull logs</td>
+        </tr>
+        <tr>
+          <td>Peripheral Check</td>
+          <td><code>remote-fix1.sh</code></td>
+          <td>CUPS printer discovery, driver check, test print</td>
+        </tr>
+        <tr>
+          <td>Device Health</td>
+          <td><code>cisco-triageReal1.sh</code></td>
+          <td>Uptime, version, interface status, ACL binding check</td>
+        </tr>
+        <tr>
+          <td>Active Defense</td>
+          <td><code>cisco-triageReal1.sh</code></td>
+          <td>Apply extended ACL to block attacker IP (self-lockout guard)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>05 / Quick Start</h2>
+    <pre><code># Clone the repo
+git clone https://github.com/zech12and8/soc-remote-triage-toolkit.git
+cd soc-remote-triage-toolkit
+
+# Make executable
+chmod +x remote-fix1.sh cisco-triageReal1.sh
+
+# Linux endpoint triage (interactive)
+./remote-fix1.sh
+
+# Linux endpoint dry-run
+./remote-fix1.sh --dry-run
+
+# Cisco device triage (read-only by default)
+./cisco-triageReal1.sh
+
+# Cisco apply mode (writes ACLs — use with caution)
+./cisco-triageReal1.sh --apply</code></pre>
+
+    <div class="warning-banner">
+      <strong>🔐 Security Note:</strong> Never hardcode credentials in these scripts. Use SSH keys or interactive prompts. Review session logs before sharing them externally.
+    </div>
+
+    <footer>
+      <p>Built for defenders by <a href="https://github.com/zech12and8">Danovis Pooler Jr (zech12and8)</a></p>
+      <p style="margin-top:0.35rem;">
+        <a href="https://github.com/zech12and8">GitHub</a> ·
+        <a href="https://poolersoccs.blogspot.com/">Blog</a> ·
+        Defending truth in every form.
+      </p>
+    </footer>
+
+  </div>
+</body>
+</html>
